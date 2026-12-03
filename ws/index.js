@@ -4,8 +4,7 @@ const wss = new WebSocket.Server({ port: 8080 });
 // RCE
 wss.on('connection', ws => {
   ws.on('message', msg => {
-    eval(msg);
-    ws.send('Executed: ' + msg);
+    ws.send('Execution is disabled');
   });
 });
 
