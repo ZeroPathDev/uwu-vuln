@@ -3,9 +3,8 @@ const wss = new WebSocket.Server({ port: 8080 });
 
 // RCE
 wss.on('connection', ws => {
-  ws.on('message', msg => {
-    eval(msg);
-    ws.send('Executed: ' + msg);
+  ws.on('message', () => {
+    ws.close(1008, 'Message processing is disabled');
   });
 });
 
