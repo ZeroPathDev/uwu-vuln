@@ -9,6 +9,7 @@ function isPrivateIp(ip) {
     /^127\./.test(ip) ||
     /^10\./.test(ip) ||
     /^192\.168\./.test(ip) ||
+    /^169\.254\./.test(ip) ||
     /^172\.(1[6-9]|2[0-9]|3[0-1])\./.test(ip) ||
     ip.startsWith('fc') || ip.startsWith('fd') ||
     ip.startsWith('fe80:');
@@ -46,7 +47,7 @@ app.get('/fetch', async (req, res) => {
     return res.status(400).send('Invalid hostname');
   }
 
-    const resp = await axios.get(url);
+    const resp = await axios.get(url, { maxRedirects: 0 });
     res.send(resp.data);
   } catch (e) {
     res.status(500).send(e.message);
