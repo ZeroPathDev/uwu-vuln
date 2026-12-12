@@ -1,5 +1,7 @@
 const express = require('express');
 const axios = require('axios');
+const http = require('http');
+const https = require('https');
 const { URL } = require('url');
 const dns = require('dns').promises;
 const app = express();
@@ -35,18 +37,36 @@ app.get('/fetch', async (req, res) => {
   }
   try {
   // DNS resolution to prevent DNS rebinding
+  let addresses;
   try {
-    const addresses = await dns.lookup(parsedUrl.hostname, { all: true });
+    addresses = await dns.lookup(parsedUrl.hostname, { all: true });
     for (const { address } of addresses) {
       if (isPrivateIp(address)) {
         return res.status(400).send('URL not allowed');
       }
     }
+    if (addresses.length === 0) {
+      return res.status(400).send('Invalid hostname');
+    }
   } catch (e) {
     return res.status(400).send('Invalid hostname');
   }
 
-    const resp = await axios.get(url);
+    const lookup = (lookupHostname, options, callback) => {
+      if (lookupHostname.toLowerCase() !== parsedUrl.hostname.toLowerCase()) {
+        return callback(new Error('Hostname changed during request'));
+      }
+      const { address, family } = addresses[0];
+      if (options && options.all) {
+        return callback(null, [{ address, family }]);
+      }
+      callback(null, address, family);
+    };
+
+    const resp = await axios.get(url, {
+      httpAgent: new http.Agent({ lookup }),
+      httpsAgent: new https.Agent({ lookup })
+    });
     res.send(resp.data);
   } catch (e) {
     res.status(500).send(e.message);
